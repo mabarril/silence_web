@@ -1,0 +1,10 @@
+{
+  "name": "Palestra Silenciosa",
+  "description": "Transmissão de áudio local para múltiplos usuários via WebSockets.",
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
