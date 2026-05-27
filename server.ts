@@ -16,9 +16,32 @@ async function startServer() {
   // Keep track of connected clients and their roles
   const clients = new Map<WebSocket, string>();
 
+  const broadcastStats = () => {
+    let speakers = 0;
+    let listeners = 0;
+    clients.forEach((role) => {
+      if (role === "speaker") speakers++;
+      if (role === "listener") listeners++;
+    });
+
+    const statsPayload = JSON.stringify({
+      type: "stats",
+      activeUsers: wss.clients.size,
+      speakers,
+      listeners
+    });
+
+    wss.clients.forEach((client) => {
+      if (client.readyState === WebSocket.OPEN) {
+        client.send(statsPayload);
+      }
+    });
+  };
+
   wss.on("connection", (ws) => {
     console.log("WebSocket connected");
     clients.set(ws, "unknown");
+    broadcastStats();
 
     ws.on("message", (message, isBinary) => {
       // If it's a binary message, broadcast it to all listeners
@@ -36,6 +59,7 @@ async function startServer() {
             if (data.role === "speaker" || data.role === "listener") {
               clients.set(ws, data.role);
               console.log(`Socket joined as ${data.role}`);
+              broadcastStats();
             }
           }
         } catch (e) {
@@ -47,6 +71,7 @@ async function startServer() {
     ws.on("close", () => {
       clients.delete(ws);
       console.log("WebSocket disconnected");
+      broadcastStats();
     });
   });
 
